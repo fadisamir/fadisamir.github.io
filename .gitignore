@@ -1,0 +1,17 @@
+# Dependencies (re-installed automatically)
+node_modules/
+
+# Build output (GitHub builds its own copy)
+dist/
+
+# Netlify CLI settings for this computer
+.netlify/
+
+# Secrets / local env files — never upload
+.env
+.env.*
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+*.log
