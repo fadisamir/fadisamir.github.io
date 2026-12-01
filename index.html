@@ -14,17 +14,6 @@
     />
   </head>
   <body class="bg-cream text-charcoal antialiased selection:bg-clay selection:text-cream">
-    <!--
-      Netlify Forms: static hidden form required for form detection at build time.
-      React submits via fetch; this form is never rendered to the user.
-    -->
-    <form name="contact" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text"   name="name-company" />
-      <input type="email"  name="email" />
-      <input type="text"   name="bot-field" />
-      <textarea            name="message"></textarea>
-    </form>
-
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

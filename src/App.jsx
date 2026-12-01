@@ -1092,10 +1092,12 @@ function Footer() {
 
 // =========================================================
 // CONTACT MODAL
-// BUG-1: Netlify Forms integration + Escape key to close
+// Formspree integration + Escape key to close
 // CONTENT-11: recruiter-focused copy, updated placeholder,
 //             removed "within 24 hours", CONTENT-9: no phone
 // =========================================================
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xgakgeag';
+
 function ContactModal({ open, onClose }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(false);
@@ -1110,17 +1112,16 @@ function ContactModal({ open, onClose }) {
 
   if (!open) return null;
 
-  // BUG-1: Netlify Forms — POST with form-name + field data via fetch,
-  //         then show success state
+  // Formspree — sends the form to Fady's email (works on any host, e.g. GitHub Pages)
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     setError(false);
     try {
-      const res = await fetch('/', {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(formData).toString(),
+        headers: { Accept: 'application/json' },
+        body: formData,
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSubmitted(true);
@@ -1165,21 +1166,17 @@ function ContactModal({ open, onClose }) {
             </button>
           </div>
         ) : (
-          // BUG-1: Netlify Forms attributes on the <form> element
           <form
             name="contact"
             method="POST"
-            data-netlify="true"
-            netlify-honeypot="bot-field"
+            action={FORMSPREE_ENDPOINT}
             onSubmit={handleSubmit}
             className="space-y-4"
           >
-            {/* Required hidden input for Netlify */}
-            <input type="hidden" name="form-name" value="contact" />
-            {/* Honeypot spam field */}
-            <p className="hidden">
-              <label>Don't fill this out: <input name="bot-field" /></label>
-            </p>
+            {/* Email subject line Fady receives */}
+            <input type="hidden" name="_subject" value="New message from your portfolio site" />
+            {/* Honeypot spam trap: humans never see it, bots fill it, Formspree drops those */}
+            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
             <h3 className="font-sans font-bold text-2xl tracking-tight mb-1">
               {/* CONTENT-11: recruiter copy */}
