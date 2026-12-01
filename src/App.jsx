@@ -1100,6 +1100,7 @@ const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xgakgeag';
 
 function ContactModal({ open, onClose }) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
 
   // BUG-1: close on Escape key
@@ -1115,7 +1116,23 @@ function ContactModal({ open, onClose }) {
   // Formspree — sends the form to Fady's email (works on any host, e.g. GitHub Pages)
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     const formData = new FormData(e.target);
+
+    // Drop honeypot hits silently without posting
+    if (String(formData.get('_gotcha') || '').trim() !== '') {
+      setSubmitted(true);
+      return;
+    }
+
+    const nameCompany = String(formData.get('name-company') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    if (!nameCompany || !email) {
+      setError(true);
+      return;
+    }
+
+    setSubmitting(true);
     setError(false);
     try {
       const res = await fetch(FORMSPREE_ENDPOINT, {
@@ -1128,6 +1145,8 @@ function ContactModal({ open, onClose }) {
     } catch (_) {
       // keep the form open and tell the visitor to email directly
       setError(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -1201,6 +1220,7 @@ function ContactModal({ open, onClose }) {
               required
               type="text"
               name="name-company"
+              maxLength={120}
               placeholder="Your Name & Company"
               className="w-full px-4 py-3 rounded-[1.25rem] bg-white border border-charcoal/15 font-sans text-sm focus:outline-none focus:border-moss"
             />
@@ -1208,6 +1228,7 @@ function ContactModal({ open, onClose }) {
               required
               type="email"
               name="email"
+              maxLength={254}
               placeholder="Work Email"
               className="w-full px-4 py-3 rounded-[1.25rem] bg-white border border-charcoal/15 font-sans text-sm focus:outline-none focus:border-moss"
             />
@@ -1215,6 +1236,7 @@ function ContactModal({ open, onClose }) {
             <textarea
               rows={3}
               name="message"
+              maxLength={2000}
               placeholder="Role, company, location"
               className="w-full px-4 py-3 rounded-[1.25rem] bg-white border border-charcoal/15 font-sans text-sm focus:outline-none focus:border-moss"
             />
@@ -1227,9 +1249,11 @@ function ContactModal({ open, onClose }) {
             <MagneticButton
               type="submit"
               slideClassName="bg-charcoal/20"
-              className="w-full bg-clay text-cream font-mono text-xs uppercase tracking-wider py-4 rounded-[2rem]"
+              className={`w-full bg-clay text-cream font-mono text-xs uppercase tracking-wider py-4 rounded-[2rem] ${
+                submitting ? 'opacity-70 pointer-events-none' : ''
+              }`}
             >
-              <span>Send Message</span>
+              <span>{submitting ? 'Sending...' : 'Send Message'}</span>
               <ArrowUpRight className="w-4 h-4" />
             </MagneticButton>
           </form>
